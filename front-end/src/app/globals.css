@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Sorg 01 — Ardósia Mineral (Dark) & Papel Calandrado Mineral (Light)
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #0E0F11;
+  --bg-surface: #141619;
+  --bg-elevated: #1B1E23;
+  --bg-subtle: #22262C;
+  --bg-input: #101215;
+  --bg-scrim: rgba(5, 6, 8, 0.68);
+
+  --border-subtle: #262A31;
+  --border-strong: #363C46;
+
+  --text-primary: #F2F4F3;
+  --text-secondary: #A2AAB0;
+  --text-tertiary: #8E979F;
+
+  --accent-primary: #3BA3B8;
+  --accent-hover: #52B7CB;
+  --accent-soft: #162C33;
+  --accent-text: #8BD3E2;
+  --accent-on-solid: #0E0F11;
+
+  --fin-positive: #39B58A;
+  --fin-positive-soft: #142A23;
+  --fin-warning: #D99B38;
+  --fin-warning-soft: #2B2113;
+  --fin-negative: #D95C5C;
+  --fin-negative-soft: #2C1719;
+
+  /* Cartographic Donut Series — Dark */
+  --chart-1: #3BA3B8;
+  --chart-2: #549674;
+  --chart-3: #CFA04B;
+  --chart-4: #847EC2;
+  --chart-5: #C97A64;
+  --chart-uncat: #D99B38;
+  --chart-other: #4B535E;
+  --chart-grid: #22262C;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg-canvas: #F4F5F4;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #ECEFED;
+  --bg-subtle: #E4E8E6;
+  --bg-input: #FFFFFF;
+  --bg-scrim: rgba(14, 15, 17, 0.36);
+
+  --border-subtle: #D6DBD9;
+  --border-strong: #BCC3C0;
+
+  --text-primary: #121618;
+  --text-secondary: #4A5459;
+  --text-tertiary: #5F6A70;
+
+  --accent-primary: #0F6E82;
+  --accent-hover: #0B5666;
+  --accent-soft: #E3F0F3;
+  --accent-text: #0B4F5E;
+  --accent-on-solid: #FFFFFF;
+
+  --fin-positive: #167A59;
+  --fin-positive-soft: #E5F3ED;
+  --fin-warning: #9E660B;
+  --fin-warning-soft: #F9F0DE;
+  --fin-negative: #B43434;
+  --fin-negative-soft: #F9E8E8;
+
+  /* Cartographic Donut Series — Light */
+  --chart-1: #0F6E82;
+  --chart-2: #2B724E;
+  --chart-3: #A17018;
+  --chart-4: #524B91;
+  --chart-5: #9E4B37;
+  --chart-uncat: #B37412;
+  --chart-other: #9BA5AA;
+  --chart-grid: #E4E8E6;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-plex), system-ui, -apple-system, sans-serif;
+}
+
+.font-serif-editorial {
+  font-family: var(--font-editorial), Georgia, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Explicit focus ring per Vercel Web Design Guidelines */
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

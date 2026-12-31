@@ -1,0 +1,110 @@
+name: CI — Tests, Build & Docker
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-and-tests:
+    name: Typecheck, Vitest & Next.js Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: front-end
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: front-end/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: Run unit tests (Vitest)
+        run: npm test
+
+      - name: Build Next.js (standalone)
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+          NEXT_PUBLIC_APP_URL: http://localhost:3000
+          NEXT_PUBLIC_TELEGRAM_BOT_USERNAME: sorg_ci_bot
+        run: npm run build
+
+  docker-build:
+    name: Docker Compose & Double-Stage Image
+    runs-on: ubuntu-latest
+    needs: quality-and-tests
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate docker-compose files
+        run: |
+          docker compose -f docker-compose.yml config --quiet
+          docker compose -f front-end/docker-compose.yml config --quiet
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build double-stage Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./front-end
+          file: ./front-end/Dockerfile
+          push: false
+          load: true
+          tags: sorg-frontend:ci
+          build-args: |
+            NEXT_PUBLIC_APP_URL=http://localhost:3000
+            NEXT_PUBLIC_TELEGRAM_BOT_USERNAME=sorg_ci_bot
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Smoke test container startup
+        run: |
+          docker run -d --name sorg-ci-smoke \
+            -p 3000:3000 \
+            -e SESSION_SECRET="ci-smoke-test-secret-minimum-32-chars-ok" \
+            -e TELEGRAM_BOT_TOKEN="000000:ci-dummy-token" \
+            -e BOT_SERVICE_TOKEN="ci-dummy-service-token" \
+            -e GRPC_BACKEND_HOST="backend:9090" \
+            -e DEV_AUTH_BYPASS="false" \
+            sorg-frontend:ci
+
+          cleanup() {
+            docker logs sorg-ci-smoke || true
+            docker rm -f sorg-ci-smoke || true
+          }
+          trap cleanup EXIT
+
+          for i in $(seq 1 20); do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/api/auth/session || true)
+            if [ "$STATUS" = "401" ] || [ "$STATUS" = "200" ]; then
+              echo "Container healthy (HTTP $STATUS)"
+              exit 0
+            fi
+            sleep 1
+          done
+
+          echo "Container failed smoke test (last HTTP status: $STATUS)"
+          exit 1

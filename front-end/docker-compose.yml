@@ -1,0 +1,31 @@
+services:
+  sorg-frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_TELEGRAM_BOT_USERNAME: ${NEXT_PUBLIC_TELEGRAM_BOT_USERNAME:-}
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+    image: sorg-frontend:latest
+    container_name: sorg-frontend
+    init: true
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "${PORT:-3000}:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      NODE_ENV: production
+      GRPC_BACKEND_HOST: ${GRPC_BACKEND_HOST:-backend:9090}
+      GRPC_USE_TLS: ${GRPC_USE_TLS:-false}
+      DEV_AUTH_BYPASS: "false"
+      TZ: ${TZ:-America/Sao_Paulo}
+    networks:
+      - pennyworth-net
+    restart: unless-stopped
+
+networks:
+  pennyworth-net:
+    external: true

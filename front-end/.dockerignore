@@ -1,0 +1,17 @@
+# Prevent secrets and build artifacts from entering Docker build context
+node_modules
+.next
+out
+coverage
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+Dockerfile
+docker-compose.yml
+README.md
