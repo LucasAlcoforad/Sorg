@@ -2,8 +2,8 @@ name: Release — Publish Docker Image (GHCR)
 
 on:
   push:
-    tags:
-      - "v*.*.*"
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
