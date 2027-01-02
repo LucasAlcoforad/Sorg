@@ -29,6 +29,10 @@ export function isDevBypassAllowed(): boolean {
   return process.env.NODE_ENV !== "production" && process.env.DEV_AUTH_BYPASS === "true";
 }
 
+export function isSelfRegistrationAllowed(): boolean {
+  return process.env.ALLOW_SELF_REGISTRATION === "true";
+}
+
 export function clearSessionCookie(res: NextResponse): void {
   res.cookies.set(SESSION_COOKIE_NAME, "", {
     httpOnly: true,

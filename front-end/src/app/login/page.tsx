@@ -17,6 +17,7 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [devBypass, setDevBypass] = useState(false);
+  const [selfRegistrationEnabled, setSelfRegistrationEnabled] = useState(false);
   const [devUserId, setDevUserId] = useState("");
 
   const botUsername = process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME || "";
@@ -27,6 +28,7 @@ export default function LoginPage() {
       .then((d) => {
         if (d?.authenticated) router.replace("/");
         if (d?.devBypassEnabled) setDevBypass(true);
+        if (d?.selfRegistrationEnabled) setSelfRegistrationEnabled(true);
       })
       .catch(() => {});
   }, [router]);
@@ -42,6 +44,10 @@ export default function LoginPage() {
         body: JSON.stringify({ telegramId: Number(devUserId) }),
       });
       const data = await res.json();
+      if (res.status === 403 && data?.code === "USER_NOT_REGISTERED") {
+        router.replace("/acesso-restrito");
+        return;
+      }
       if (!res.ok) throw new Error(data.error || "Falha no login local");
       router.replace(data.needsOnboarding ? "/onboarding" : "/");
     } catch (err) {
@@ -62,6 +68,10 @@ export default function LoginPage() {
           body: JSON.stringify(user),
         });
         const data = await res.json();
+        if (res.status === 403 && data?.code === "USER_NOT_REGISTERED") {
+          router.replace("/acesso-restrito");
+          return;
+        }
         if (!res.ok)
           throw new Error(data.error || "Falha na autenticação Telegram");
         router.replace(data.needsOnboarding ? "/onboarding" : "/");
@@ -288,15 +298,29 @@ export default function LoginPage() {
               </ul>
             </div>
 
-            {/* First Access Hint */}
+            {/* Access Policy Hint */}
             <div className="mt-3.5 rounded-[8px] border border-[var(--accent-primary)]/35 bg-[var(--accent-soft)] p-3.5 text-[11px]">
-              <p className="font-semibold text-[var(--accent-text)]">
-                Primeiro acesso?
-              </p>
-              <p className="mt-0.5 leading-relaxed text-[var(--text-secondary)]">
-                Após entrar com o Telegram, você será direcionado
-                automaticamente para a configuração inicial do saldo.
-              </p>
+              {selfRegistrationEnabled ? (
+                <>
+                  <p className="font-semibold text-[var(--accent-text)]">
+                    Primeiro acesso?
+                  </p>
+                  <p className="mt-0.5 leading-relaxed text-[var(--text-secondary)]">
+                    Após entrar com o Telegram, você será direcionado
+                    automaticamente para a configuração inicial do saldo.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="font-semibold text-[var(--accent-text)]">
+                    Acesso restrito
+                  </p>
+                  <p className="mt-0.5 leading-relaxed text-[var(--text-secondary)]">
+                    Apenas contas Telegram previamente cadastradas pelo
+                    moderador do sistema possuem acesso ao cockpit.
+                  </p>
+                </>
+              )}
             </div>
           </div>
 

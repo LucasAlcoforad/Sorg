@@ -111,8 +111,14 @@ function CockpitContent() {
         router.replace("/login");
         return;
       }
+      const sessData = await sessRes.json();
       if (resResumo.status === 404) {
-        router.replace("/onboarding");
+        if (sessData?.selfRegistrationEnabled) {
+          router.replace("/onboarding");
+        } else {
+          await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+          router.replace("/acesso-restrito");
+        }
         return;
       }
       if (!resResumo.ok) {
@@ -122,7 +128,6 @@ function CockpitContent() {
         );
       }
 
-      const sessData = await sessRes.json();
       setSession(sessData.session);
       setResumo(await resResumo.json());
 

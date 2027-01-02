@@ -12,20 +12,32 @@ export default function OnboardingPage() {
   const [saldoStr, setSaldoStr] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [allowed, setAllowed] = useState(false);
 
   useEffect(() => {
     fetch("/api/auth/session")
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => r.json().catch(() => null))
       .then((d) => {
+        if (!d?.selfRegistrationEnabled) {
+          router.replace("/acesso-restrito");
+          return;
+        }
         if (!d?.authenticated) {
           router.replace("/login");
-        } else {
-          if (d.session?.nome) setNome(d.session.nome);
-          if (d.session?.username) setUsername(d.session.username);
+          return;
         }
+        if (d.session?.nome) setNome(d.session.nome);
+        if (d.session?.username) setUsername(d.session.username);
+        setAllowed(true);
       })
-      .catch(() => {});
+      .catch(() => {
+        router.replace("/acesso-restrito");
+      });
   }, [router]);
+
+  if (!allowed) {
+    return <div className="min-h-screen bg-[var(--bg-canvas)]" />;
+  }
 
   let parsedSaldo = 0;
   if (saldoStr.trim()) {

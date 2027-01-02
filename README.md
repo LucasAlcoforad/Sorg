@@ -96,6 +96,7 @@ cp front-end/.env.example front-end/.env
 | `GRPC_BACKEND_HOST` | Server | Endereço do back-end gRPC (`localhost:9090` local / `backend:9090` no Docker) |
 | `GRPC_USE_TLS` | Server | `true` para gRPC com TLS, `false` em rede interna |
 | `DEV_AUTH_BYPASS` | Server | Permite login de desenvolvimento local (`false` obrigatório em produção) |
+| `ALLOW_SELF_REGISTRATION` | Server | Controla auto-cadastro em `/onboarding` e `POST /api/usuario` (`false` por padrão — bloqueia contas não pré-cadastradas) |
 | `NEXT_PUBLIC_TELEGRAM_BOT_USERNAME` | Público (build) | Username do bot sem `@` para o Telegram Login Widget |
 | `NEXT_PUBLIC_APP_URL` | Público (build) | URL pública da aplicação (ex.: `http://localhost:3000`) |
 

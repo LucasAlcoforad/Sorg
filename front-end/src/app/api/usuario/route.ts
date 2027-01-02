@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { callGrpc, getGrpcClients } from "@/lib/grpc-client";
 import { UsuarioResponse } from "@/lib/grpc-types";
 import { grpcErrorResponse, requireSession } from "@/lib/bff-helpers";
-import { attachSessionCookie } from "@/lib/session";
+import { attachSessionCookie, isSelfRegistrationAllowed } from "@/lib/session";
 
 export async function GET() {
   const { session, errorResponse } = await requireSession();
@@ -18,6 +18,16 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
+  if (!isSelfRegistrationAllowed()) {
+    return NextResponse.json(
+      {
+        error: "Auto-cadastro desabilitado. Favor contactar o moderador do sistema.",
+        code: "SELF_REGISTRATION_DISABLED",
+      },
+      { status: 403 }
+    );
+  }
+
   const { session, errorResponse } = await requireSession();
   if (errorResponse || !session) return errorResponse!;
 

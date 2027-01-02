@@ -43,8 +43,14 @@ export default function PerfilPage() {
         router.replace("/login");
         return;
       }
+      const s = await sessRes.json();
       if (uRes.status === 404) {
-        router.replace("/onboarding");
+        if (s?.selfRegistrationEnabled) {
+          router.replace("/onboarding");
+        } else {
+          await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+          router.replace("/acesso-restrito");
+        }
         return;
       }
       if (!uRes.ok) {
@@ -52,7 +58,6 @@ export default function PerfilPage() {
         throw new Error(b.error || "Erro ao carregar perfil");
       }
 
-      const s = await sessRes.json();
       const u = (await uRes.json()) as UsuarioResponse;
       setSession(s.session);
       setUsuario(u);

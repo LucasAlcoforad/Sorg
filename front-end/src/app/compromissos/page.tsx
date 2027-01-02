@@ -55,8 +55,14 @@ export default function CompromissosPage() {
         router.replace("/login");
         return;
       }
+      const sessData = await sessRes.json();
       if (compRes.status === 404 || resResumo.status === 404) {
-        router.replace("/onboarding");
+        if (sessData?.selfRegistrationEnabled) {
+          router.replace("/onboarding");
+        } else {
+          await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+          router.replace("/acesso-restrito");
+        }
         return;
       }
       if (!compRes.ok) {
@@ -64,7 +70,7 @@ export default function CompromissosPage() {
         throw new Error(b.error || "Erro ao carregar compromissos");
       }
 
-      setSession((await sessRes.json()).session);
+      setSession(sessData.session);
       if (resResumo.ok) setResumo(await resResumo.json());
       const d = await compRes.json();
       setAllItems(d.compromissos || []);
